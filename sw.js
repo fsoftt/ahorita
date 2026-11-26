@@ -1,5 +1,5 @@
 // Sube la versión al cambiar cualquier archivo de la app para refrescar la caché.
-const CACHE = 'ahorita-v2';
+const CACHE = 'ahorita-v3';
 const ASSETS = [
   './',
   'index.html',
