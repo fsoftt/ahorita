@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Ahorita · Hábitos</title>
+  <meta name="description" content="Un habit tracker simple: marca tus hábitos cada día y mantén la racha.">
+  <meta name="theme-color" content="#f6f5f2" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f0f12" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Ahorita">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <header class="top">
+      <div class="top-text">
+        <p class="eyebrow" id="dateLabel"></p>
+        <h1 id="title">Hoy</h1>
+      </div>
+      <div class="ring" id="ring" aria-live="polite">
+        <svg viewBox="0 0 48 48" aria-hidden="true">
+          <circle class="ring-track" cx="24" cy="24" r="20"></circle>
+          <circle class="ring-fill" id="ringFill" cx="24" cy="24" r="20"></circle>
+        </svg>
+        <span id="ringText"></span>
+      </div>
+      <button class="icon-btn" id="settingsBtn" aria-label="Ajustes">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>
+      </button>
+    </header>
+
+    <nav class="week" aria-label="Semana">
+      <button class="week-nav" id="prevWeek" aria-label="Semana anterior">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <div class="days" id="days"></div>
+      <button class="week-nav" id="nextWeek" aria-label="Semana siguiente">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+    </nav>
+
+    <button class="back-today" id="backToday" hidden>Volver a hoy</button>
+
+    <main id="list"></main>
+  </div>
+
+  <button class="fab" id="addBtn" aria-label="Nuevo hábito">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+    <span>Nuevo hábito</span>
+  </button>
+
+  <!-- Hábito: estadísticas + edición -->
+  <dialog class="sheet" id="habitSheet" aria-labelledby="habitSheetTitle">
+    <form class="sheet-body" id="habitForm" method="dialog" novalidate>
+      <div class="sheet-head">
+        <h2 id="habitSheetTitle">Nuevo hábito</h2>
+        <button type="button" class="icon-btn" data-close aria-label="Cerrar">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+
+      <section id="statsBlock" hidden>
+        <div class="stats" id="stats"></div>
+        <div class="heat" id="heat" aria-hidden="true"></div>
+        <p class="hint">Últimas 16 semanas</p>
+      </section>
+
+      <label class="field">
+        <span>Nombre</span>
+        <input id="nameInput" type="text" maxlength="40" placeholder="Ej. Tomar agua" autocomplete="off" enterkeyhint="done">
+      </label>
+
+      <div class="field">
+        <span>Icono</span>
+        <div class="emoji-grid" id="emojiGrid" role="radiogroup" aria-label="Icono"></div>
+      </div>
+
+      <div class="field">
+        <span>Color</span>
+        <div class="swatches" id="swatches" role="radiogroup" aria-label="Color"></div>
+      </div>
+
+      <div class="field">
+        <span>Días</span>
+        <div class="day-chips" id="dayChips"></div>
+      </div>
+
+      <div class="sheet-actions">
+        <button type="button" class="btn danger" id="deleteBtn" hidden>Eliminar</button>
+        <button type="submit" class="btn primary" id="saveBtn">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Ajustes -->
+  <dialog class="sheet" id="settingsSheet" aria-labelledby="settingsTitle">
+    <div class="sheet-body">
+      <div class="sheet-head">
+        <h2 id="settingsTitle">Ajustes</h2>
+        <button type="button" class="icon-btn" data-close aria-label="Cerrar">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <div class="menu">
+        <button class="menu-item" id="installBtn" hidden>
+          <span class="menu-ico">📲</span>
+          <span><strong>Instalar app</strong><small>Úsala como una app, también sin conexión</small></span>
+        </button>
+        <p class="menu-note" id="iosHint" hidden>Para instalar en iPhone: toca <b>Compartir</b> y luego <b>Añadir a pantalla de inicio</b>.</p>
+        <button class="menu-item" id="exportBtn">
+          <span class="menu-ico">⬇️</span>
+          <span><strong>Exportar datos</strong><small>Guarda una copia en un archivo JSON</small></span>
+        </button>
+        <button class="menu-item" id="importBtn">
+          <span class="menu-ico">⬆️</span>
+          <span><strong>Importar datos</strong><small>Reemplaza todo con una copia guardada</small></span>
+        </button>
+        <button class="menu-item danger" id="wipeBtn">
+          <span class="menu-ico">🗑️</span>
+          <span><strong>Borrar todo</strong><small>Elimina hábitos e historial de este dispositivo</small></span>
+        </button>
+        <input type="file" id="importFile" accept="application/json,.json" hidden>
+      </div>
+      <p class="hint center">Tus datos se guardan solo en este dispositivo.</p>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
